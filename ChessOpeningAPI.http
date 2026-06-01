@@ -1,0 +1,6 @@
+@ChessOpeningAPI_HostAddress = http://localhost:5182
+
+GET {{ChessOpeningAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
