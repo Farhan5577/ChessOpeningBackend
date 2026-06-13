@@ -29,8 +29,8 @@ namespace ChessOpeningAPI.Controllers
         {
             pemains.Id = Guid.NewGuid();
 
-            _context.Pemains.Add(pemains);
-            _context.SaveChanges();
+            await _context.Pemains.AddAsync(pemains);
+            await _context.SaveChangesAsync();
 
             return Ok(new {message = "Data berhasil ditambah"});
         }
@@ -38,15 +38,20 @@ namespace ChessOpeningAPI.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<ProfilPemain>> GetPemainId(Guid id)
         {
-            var dataPemain = _context.Pemains.FirstOrDefault(p => p.Id == id);
+            var dataPemain = _context.Pemains.FirstOrDefaultAsync(p => p.Id == id);
 
-            return dataPemain;
+            if (dataPemain == null)
+            {
+                return NotFound("Data tidak ditemukan");
+            }
+
+            return Ok(dataPemain);
         }
 
         [HttpDelete("{id}")]
         public async Task<ActionResult<ProfilPemain>> HapusPemain(Guid id)
         {
-            var dataPemain = _context.Pemains.FirstOrDefault(p => p.Id == id);
+            var dataPemain = await _context.Pemains.FirstOrDefaultAsync(p => p.Id == id);
 
             if(dataPemain == null)
             {
@@ -54,7 +59,7 @@ namespace ChessOpeningAPI.Controllers
             }
 
             _context.Pemains.Remove(dataPemain);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
 
             return Ok(new {message ="Data berhasil dihapus"});
         }
@@ -62,7 +67,7 @@ namespace ChessOpeningAPI.Controllers
         [HttpPut("{id}")]
         public async Task<ActionResult<ProfilPemain>> EditPemain(Guid id, [FromBody] UpdatePemain Dto)
         {
-            var dataPemain = _context.Pemains.FirstOrDefault(p => p.Id == id);
+            var dataPemain = await _context.Pemains.FirstOrDefaultAsync(p => p.Id == id);
 
             if (dataPemain == null)
             {
@@ -75,7 +80,7 @@ namespace ChessOpeningAPI.Controllers
             dataPemain.GayaBermain = Dto.GayaBermain;
             dataPemain.FotoPemainURL = Dto.FotoPemainURL;
 
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
 
             return Ok(new { message = "Data berhasil diubah" });
 
